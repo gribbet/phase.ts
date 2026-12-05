@@ -7,8 +7,8 @@ const Counter = () => {
     <section>
       <h2>Counter</h2>
       <p>Count is: {count}</p>
-      <button onClick={() => setCount(count() + 1)}>Increment</button>
-      <button onClick={() => setCount(count() - 1)}>Decrement</button>
+      <button onClick={() => setCount(_ => _ + 1)}>Increment</button>
+      <button onClick={() => setCount(_ => _ - 1)}>Decrement</button>
     </section>
   );
 };

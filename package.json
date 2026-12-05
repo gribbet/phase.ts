@@ -38,7 +38,7 @@
     "vite-plus": "1.9.0"
   },
   "peerDependencies": {
-    "signaloits": "^2.0.9"
+    "signaloits": "^2.1.0"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"

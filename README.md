@@ -35,7 +35,7 @@ import { render, signal } from "phase.ts";
 const Counter = () => {
   const [count, setCount] = signal(0);
 
-  return <button onClick={() => setCount(count() + 1)}>Count: {count}</button>;
+  return <button onClick={() => setCount(_ => _ + 1)}>Count: {count}</button>;
 };
 
 render(Counter, document.body);
@@ -53,7 +53,7 @@ const List = () => {
 
   return (
     <section>
-      <button onClick={() => setItems([...items(), items().length + 1])}>
+      <button onClick={() => setItems(_ => [..._, _.length + 1])}>
         Add item
       </button>
       <ul>
