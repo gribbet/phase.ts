@@ -7,6 +7,9 @@
     "type": "git",
     "url": "git+https://github.com/gribbet/phase.ts.git"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
