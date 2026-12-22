@@ -14,9 +14,7 @@ export type Props = Record<string, unknown> & {
   children?: JSX.ReactiveElement;
 };
 
-export type Component<P extends Props = Props> = (
-  props: P,
-) => JSX.ReactiveElement;
+export type Component<P = Props> = (props: P) => JSX.ReactiveElement;
 
 export const createElement = (
   type: keyof JSX.IntrinsicElements | Component,
@@ -44,7 +42,7 @@ type H = {
     props: JSX.IntrinsicElements[T] | null,
     ...children: JSX.ReactiveElement[]
   ): JSX.Element;
-  <P extends Props>(
+  <P>(
     type: Component<P>,
     props: P | null,
     ...children: JSX.ReactiveElement[]

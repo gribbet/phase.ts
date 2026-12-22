@@ -28,9 +28,7 @@ declare global {
         children?: ReactiveElement;
       };
 
-    type VComponent<
-      P extends Record<string, unknown> = Record<string, unknown>,
-    > = {
+    type VComponent<P = Record<string, unknown>> = {
       [VCOMPONENT]: true;
       component: (props: P) => ReactiveElement;
       props: P;
