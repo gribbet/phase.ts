@@ -133,9 +133,11 @@ export const mount = (
     const element = isSvg(tag, container)
       ? document.createElementNS("http://www.w3.org/2000/svg", tag)
       : document.createElement(tag);
-    applyAttributes(element, attributes);
     mount(children, element);
+    applyAttributes(element, attributes);
     container.insertBefore(element, anchor ?? null);
+    const { ref } = attributes;
+    if (typeof ref === "function") Reflect.apply(ref, undefined, [element]);
     return [element];
   }
 
@@ -183,11 +185,7 @@ const applyAttributes = (
   attributes: Record<string, unknown>,
 ) => {
   for (const [key, value] of Object.entries(attributes)) {
-    if (key === "ref") {
-      if (typeof value === "function")
-        Reflect.apply(value, undefined, [element]);
-      continue;
-    }
+    if (key === "ref") continue;
 
     if (key.startsWith("on") && key[2] && typeof value === "function") {
       const eventName = key.slice(2).toLowerCase();
