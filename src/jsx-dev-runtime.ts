@@ -1,23 +1,14 @@
 import "./jsx";
-import type { Component } from "./dom";
+import type { Component, Props } from "./dom";
 import { createElement, Fragment } from "./dom";
 
 export { Fragment };
 
 export const jsxDEV = (
   type: keyof JSX.IntrinsicElements | Component,
-  props: Record<string, unknown>,
+  props: Props,
   _key?: string,
-  isStaticChildren?: boolean,
+  _isStaticChildren?: boolean,
   _source?: unknown,
   _self?: unknown,
-): JSX.Element => {
-  const { children, ...attributes } = props;
-  if (isStaticChildren && Array.isArray(children))
-    return createElement(
-      type,
-      attributes,
-      ...(children as JSX.ReactiveElement[]),
-    );
-  return createElement(type, attributes, children as JSX.ReactiveElement);
-};
+): JSX.Element => createElement(type, props);

@@ -2,27 +2,31 @@ import { defer, derived, effect, map, resolve, untrack } from "signaloits";
 
 import { VCOMPONENT, VELEMENT } from "./jsx";
 
-export type Component<
-  P extends Record<string, unknown> = Record<string, unknown>,
-> = (props: P) => JSX.ReactiveElement;
+export type Props = Record<string, unknown> & {
+  children?: JSX.ReactiveElement;
+};
+
+export type Component<P extends Props = Props> = (
+  props: P,
+) => JSX.ReactiveElement;
 
 export const createElement = (
   type: keyof JSX.IntrinsicElements | Component,
-  props: Record<string, unknown> | null,
-  ...children: JSX.ReactiveElement[]
+  props: Props | null,
 ): JSX.Element => {
-  if (typeof type === "string")
+  if (typeof type === "string") {
+    const { children, ...attributes } = props ?? {};
     return {
       [VELEMENT]: true,
       tag: type,
-      attributes: props ?? {},
+      attributes,
       children,
     };
+  }
   return {
     [VCOMPONENT]: true,
     component: type,
     props: props ?? {},
-    children,
   };
 };
 
@@ -32,7 +36,7 @@ type H = {
     props: JSX.IntrinsicElements[T] | null,
     ...children: JSX.ReactiveElement[]
   ): JSX.Element;
-  <P extends Record<string, unknown>>(
+  <P extends Props>(
     type: Component<P>,
     props: P | null,
     ...children: JSX.ReactiveElement[]
@@ -41,9 +45,16 @@ type H = {
 
 export const h: H = (
   type: keyof JSX.IntrinsicElements | Component,
-  props: Record<string, unknown> | null,
+  props: Props | null,
   ...children: JSX.ReactiveElement[]
-): JSX.Element => createElement(type, props, ...children);
+): JSX.Element => {
+  if (children.length === 0) return createElement(type, props);
+  const [first] = children;
+  return createElement(type, {
+    ...props,
+    children: children.length === 1 ? first : children,
+  });
+};
 
 export const Fragment = ({ children }: { children?: JSX.ReactiveElement }) =>
   children;
@@ -106,15 +117,14 @@ export const mount = (
       ? document.createElementNS("http://www.w3.org/2000/svg", tag)
       : document.createElement(tag);
     applyAttributes(element, attributes);
-    children.forEach(_ => mount(_, element, undefined));
+    mount(children, element);
     container.insertBefore(element, anchor ?? null);
     return [element];
   }
 
   if (isVComponent(child)) {
-    const { component, props, children } = child;
-    const element = component({ ...props, children });
-    return mount(element, container, anchor);
+    const { component, props } = child;
+    return mount(component(props), container, anchor);
   }
 
   if (child instanceof DocumentFragment) {
@@ -156,17 +166,16 @@ const applyAttributes = (
   attributes: Record<string, unknown>,
 ) => {
   for (const [key, value] of Object.entries(attributes)) {
-    if (key === "children") continue;
-
     if (key === "ref" && typeof value === "function") {
-      const ref = value as (_: Element) => void;
-      ref(element);
+      Reflect.apply(value, undefined, [element]);
       continue;
     }
 
     if (key.startsWith("on") && key[2] && typeof value === "function") {
       const eventName = key.slice(2).toLowerCase();
-      const listener = value as EventListener;
+      const listener: EventListener = event => {
+        Reflect.apply(value, element, [event]);
+      };
       element.addEventListener(eventName, listener);
       defer(() => element.removeEventListener(eventName, listener));
     } else if (typeof value === "function")
@@ -204,16 +213,16 @@ const updateStyle = (element: HTMLElement | SVGElement, value: unknown) => {
     if (typeof style === "string")
       element.style.cssText += `${element.style.cssText ? ";" : ""}${style}`;
     else if (Array.isArray(style)) style.forEach(apply);
-    else if (typeof style === "object" && style !== null)
-      for (const [key, value] of Object.entries(style) as [string, unknown][])
+    else if (typeof style === "object" && style !== null) {
+      const entries: [string, unknown][] = Object.entries(style);
+      for (const [key, value] of entries)
         if (value === undefined || value === null)
           element.style.removeProperty(key);
-        else if (key.startsWith("--"))
-          element.style.setProperty(
-            key,
-            typeof value === "number" ? String(value) : (value as string),
-          );
-        else Reflect.set(element.style, key, value);
+        else if (key.startsWith("--")) {
+          if (typeof value === "string" || typeof value === "number")
+            element.style.setProperty(key, String(value));
+        } else Reflect.set(element.style, key, value);
+    }
   };
 
   apply(value);

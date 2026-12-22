@@ -19,7 +19,7 @@ declare global {
         [VELEMENT]: true;
         tag: T;
         attributes: Record<string, unknown>;
-        children: ReactiveElement[];
+        children?: ReactiveElement;
       };
 
     type VComponent<
@@ -28,7 +28,6 @@ declare global {
       [VCOMPONENT]: true;
       component: (props: P) => ReactiveElement;
       props: P;
-      children: ReactiveElement[];
     };
 
     type VNode = VElement | VComponent;
