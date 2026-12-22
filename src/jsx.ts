@@ -102,6 +102,9 @@ declare global {
       [
         K in Exclude<keyof SVGElementTagNameMap, keyof HTMLElementTagNameMap>
       ]: SVGAttributes<SVGElementTagNameMap[K]>;
+    } & {
+      [tag: `${string}-${string}`]: HTMLAttributes<HTMLElement> &
+        Record<string, unknown>;
     };
   }
 }
