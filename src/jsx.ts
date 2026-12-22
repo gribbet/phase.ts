@@ -73,10 +73,25 @@ declare global {
       >;
     };
 
-    type ElementProps<T> = Omit<
-      T,
-      "className" | "classList" | "children" | "style"
-    >;
+    type WritableKeys<T> = {
+      [K in keyof T]-?: (<U>() => U extends { [P in K]: T[K] }
+        ? 1
+        : 2) extends <U>() => U extends { -readonly [P in K]: T[K] } ? 1 : 2
+        ? K
+        : never;
+    }[keyof T];
+
+    type ElementProps<T> = {
+      [
+        K in WritableKeys<T> as NonNullable<T[K]> extends (
+          ...args: never[]
+        ) => unknown
+          ? never
+          : K extends "className" | "classList" | "children" | "style"
+            ? never
+            : K
+      ]: T[K];
+    };
 
     type HTMLAttributes<T> = Reactive<ElementProps<T>> &
       BaseAttributes<T> &
