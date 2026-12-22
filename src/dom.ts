@@ -84,7 +84,7 @@ export const mount = (
   if (child === null || child === undefined || typeof child === "boolean")
     return [];
 
-  if (typeof child === "string" || typeof child === "number") {
+  if (isText(child)) {
     const node = document.createTextNode(String(child));
     container.insertBefore(node, anchor ?? null);
     return [node];
@@ -168,11 +168,11 @@ const isVComponent = (_: JSX.ReactiveElement): _ is JSX.VComponent =>
   _ !== null && typeof _ === "object" && VCOMPONENT in _;
 
 const isElementArray = (
-  value: JSX.ReactiveElement,
-): value is readonly JSX.ReactiveElement[] => Array.isArray(value);
+  _: JSX.ReactiveElement,
+): _ is readonly JSX.ReactiveElement[] => Array.isArray(_);
 
-const isText = (value: JSX.ReactiveElement): value is string | number =>
-  typeof value === "string" || typeof value === "number";
+const isText = (_: JSX.ReactiveElement): _ is string | number =>
+  typeof _ === "string" || typeof _ === "number";
 
 const isSvg = (tag: string, parent: Element | DocumentFragment) =>
   tag === "svg" ||
@@ -183,8 +183,9 @@ const applyAttributes = (
   attributes: Record<string, unknown>,
 ) => {
   for (const [key, value] of Object.entries(attributes)) {
-    if (key === "ref" && typeof value === "function") {
-      Reflect.apply(value, undefined, [element]);
+    if (key === "ref") {
+      if (typeof value === "function")
+        Reflect.apply(value, undefined, [element]);
       continue;
     }
 
@@ -242,12 +243,11 @@ const updateStyle = (element: HTMLElement | SVGElement, value: unknown) => {
     else if (typeof style === "object" && style !== null) {
       const entries: [string, unknown][] = Object.entries(style);
       for (const [key, value] of entries)
-        if (value === undefined || value === null)
+        if (!key.startsWith("--")) Reflect.set(element.style, key, value ?? "");
+        else if (value === undefined || value === null)
           element.style.removeProperty(key);
-        else if (key.startsWith("--")) {
-          if (typeof value === "string" || typeof value === "number")
-            element.style.setProperty(key, String(value));
-        } else Reflect.set(element.style, key, value);
+        else if (typeof value === "string" || typeof value === "number")
+          element.style.setProperty(key, String(value));
     }
   };
 
