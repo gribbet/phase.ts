@@ -131,9 +131,9 @@ export const mount = (
     const element = isSvg(tag, container)
       ? document.createElementNS("http://www.w3.org/2000/svg", tag)
       : document.createElement(tag);
+    container.insertBefore(element, anchor ?? null);
     mount(children, element);
     applyAttributes(element, attributes);
-    container.insertBefore(element, anchor ?? null);
     const { ref } = attributes;
     if (typeof ref === "function") Reflect.apply(ref, undefined, [element]);
     return [element];
