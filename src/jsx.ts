@@ -99,7 +99,9 @@ declare global {
         HTMLElementTagNameMap[K]
       >;
     } & {
-      [K in keyof SVGElementTagNameMap]: SVGAttributes<SVGElementTagNameMap[K]>;
+      [
+        K in Exclude<keyof SVGElementTagNameMap, keyof HTMLElementTagNameMap>
+      ]: SVGAttributes<SVGElementTagNameMap[K]>;
     };
   }
 }
