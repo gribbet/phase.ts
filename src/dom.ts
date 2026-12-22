@@ -207,7 +207,7 @@ const setAttribute = (element: Element, key: string, value: unknown) => {
     (element instanceof HTMLElement || element instanceof SVGElement)
   )
     updateStyle(element, value);
-  else if (value === undefined || value === null) element.removeAttribute(key);
+  else if (value === undefined || value === null) removeAttribute(element, key);
   else if (key.startsWith("aria-") || key.startsWith("data-")) {
     if (
       typeof value === "string" ||
@@ -221,6 +221,15 @@ const setAttribute = (element: Element, key: string, value: unknown) => {
   else if (value === false) element.removeAttribute(key);
   else if (typeof value === "string" || typeof value === "number")
     element.setAttribute(key, String(value));
+};
+
+const removeAttribute = (element: Element, key: string) => {
+  element.removeAttribute(key);
+  if (!(element instanceof HTMLElement && key in element)) return;
+  const current: unknown = Reflect.get(element, key);
+  if (current === true) Reflect.set(element, key, false);
+  else if (typeof current === "string" && current !== "")
+    Reflect.set(element, key, "");
 };
 
 const updateStyle = (element: HTMLElement | SVGElement, value: unknown) => {
