@@ -1,4 +1,12 @@
-import { defer, derived, effect, map, resolve, untrack } from "signaloits";
+import {
+  defer,
+  derived,
+  effect,
+  map,
+  resolve,
+  root,
+  untrack,
+} from "signaloits";
 
 import { VCOMPONENT, VELEMENT } from "./jsx";
 
@@ -58,6 +66,15 @@ export const h: H = (
 
 export const Fragment = ({ children }: { children?: JSX.ReactiveElement }) =>
   children;
+
+export const render = (code: () => JSX.ReactiveElement, container: Element) => {
+  container.textContent = "";
+  return root(dispose => {
+    const nodes = mount(code(), container);
+    defer(() => remove(nodes));
+    return dispose;
+  });
+};
 
 export const mount = (
   child: JSX.ReactiveElement,
