@@ -4,7 +4,13 @@ export const VELEMENT = Symbol("velement");
 export const VCOMPONENT = Symbol("vcomponent");
 
 export type CSSProperties = {
-  [K in keyof CSSStyleDeclaration]?: string | number | undefined;
+  [
+    K in keyof CSSStyleDeclaration as K extends string
+      ? CSSStyleDeclaration[K] extends string
+        ? Exclude<K, "cssText">
+        : never
+      : never
+  ]?: string | number | undefined;
 } & {
   [key: `--${string}`]: string | number | undefined;
 };
